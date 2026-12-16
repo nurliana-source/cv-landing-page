@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Katalog Produk Interaktif</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --badge-bg: #eff6ff;
+      --badge-text: #1d4ed8;
+      --danger-bg: #fef2f2;
+      --danger-text: #b91c1c;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 24px 16px 48px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .search-input,
+    .category-select {
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background-color: var(--surface);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+    }
+
+    .category-select {
+      flex: 0 1 220px;
+      cursor: pointer;
+    }
+
+    .search-input:focus,
+    .category-select:focus {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .result-info {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+    }
+
+    .card-img-wrap {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #f1f5f9;
+      overflow: hidden;
+    }
+
+    .card-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-price {
+      margin-top: auto;
+      padding-top: 4px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .price-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .card-wa-btn {
+      min-height: 44px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      border: 1px solid var(--primary);
+      border-radius: 10px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .card-wa-btn:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .card-img-wrap {
+      position: relative;
+    }
+
+    .card.is-soldout .card-img {
+      filter: grayscale(1);
+      opacity: 0.55;
+    }
+
+    .card.is-soldout .card-price {
+      color: var(--muted);
+    }
+
+    .stock-label {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background-color: var(--danger-text);
+      color: #ffffff;
+    }
+
+    .stock-label.low {
+      background-color: #b45309;
+    }
+
+    .card-wa-btn.secondary {
+      background-color: var(--surface);
+      color: var(--primary);
+    }
+
+    .card-wa-btn.secondary:hover {
+      background-color: var(--badge-bg);
+    }
+
+    .state-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 36px 20px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .state-box.error {
+      background-color: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger-text);
+    }
+
+    .retry-btn {
+      margin-top: 14px;
+      min-height: 44px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .retry-btn:hover {
+      background-color: var(--primary-hover);
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const USD_TO_IDR = 18000;
+    // Ganti dengan nomor WhatsApp asli (format 628..., tanpa + atau 0 di depan)
+    const WA_NUMBER = "6285213932351";
+    // Keputusan bisnis: produk stok habis tetap tampil (bukan disembunyikan),
+    // supaya pelanggan tahu produknya ada dan bisa menanyakan kapan restock.
+    const LOW_STOCK_LIMIT = 5;
+    // Kategori produk dari DummyJSON. Contoh yang punya merek (cocok untuk filter merek):
+    // "beauty", "fragrances", "skin-care", "mens-watches", "womens-watches", "sunglasses"
+    // Kategori lain: "groceries", "furniture", "home-decoration", "kitchen-accessories", dll.
+    const CATEGORY = "beauty";
+
+    function formatRupiah(value) {
+      return new Intl.NumberFormat("id-ID", {
+        style: "currency",
+        currency: "IDR",
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 0,
+      }).format(value);
+    }
+
+    const FALLBACK_IMAGE =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">` +
+        `<rect width="400" height="300" fill="#e2e8f0"/>` +
+        `<text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="sans-serif" font-size="18">Foto tidak tersedia</text>` +
+        `</svg>`
+      );
+
+    function ProductCard({ product }) {
+      const [imgSrc, setImgSrc] = useState(product.thumbnail || FALLBACK_IMAGE);
+      const productName = product.title;
+      const isSoldOut =
+        product.stock === 0 || product.availabilityStatus === "Out of Stock";
+      const isLowStock =
+        !isSoldOut && product.stock > 0 && product.stock <= LOW_STOCK_LIMIT;
+
+      const waText = isSoldOut
+        ? `Halo, ${productName} sedang habis. Kapan tersedia lagi?`
+        : `Halo, saya mau pesan ${productName}. Apakah masih tersedia?`;
+      const waLink = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(waText)}`;
+
+      return (
+        <article className={`card${isSoldOut ? " is-soldout" : ""}`}>
+          <div className="card-img-wrap">
+            {isSoldOut && <span className="stock-label">Stok habis</span>}
+            {isLowStock && (
+              <span className="stock-label low">Sisa {product.stock}</span>
+            )}
+            <img
+              className="card-img"
+              src={imgSrc}
+              alt={productName}
+              loading="lazy"
+              onError={() => setImgSrc(FALLBACK_IMAGE)}
+            />
+          </div>
+          <div className="card-body">
+            <span className="badge">{product.brand || "Merek lainnya"}</span>
+            <h2 className="card-title">{productName}</h2>
+            <div className="card-price-wrap">
+              <p className="card-price">
+                {formatRupiah(product.price * USD_TO_IDR)}
+              </p>
+              <p className="price-note">Harga perkiraan</p>
+            </div>
+            <a
+              className={`card-wa-btn${isSoldOut ? " secondary" : ""}`}
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {isSoldOut ? "Tanya kapan tersedia lagi" : "Pesan lewat WhatsApp"}
+            </a>
+          </div>
+        </article>
+      );
+    }
+
+    function App() {
+      const [products, setProducts] = useState([]);
+      const [loading, setLoading] = useState(true);
+      const [error, setError] = useState("");
+      const [searchQuery, setSearchQuery] = useState("");
+      const [selectedBrand, setSelectedBrand] = useState("all");
+
+      async function fetchProducts() {
+        setLoading(true);
+        setError("");
+        try {
+          const res = await fetch(`https://dummyjson.com/products/category/${CATEGORY}`);
+          if (!res.ok) {
+            throw new Error(`Gagal memuat produk (status ${res.status})`);
+          }
+          const data = await res.json();
+          setProducts(data.products || []);
+        } catch (err) {
+          setError(
+            err.message.startsWith("Gagal memuat")
+              ? err.message
+              : "Gagal memuat produk. Periksa koneksi internetmu, lalu coba lagi."
+          );
+        } finally {
+          setLoading(false);
+        }
+      }
+
+      useEffect(() => {
+        fetchProducts();
+      }, []);
+
+      const brands = [
+        "all",
+        ...new Set(
+          products.map((item) => item.brand || "Merek lainnya")
+        ),
+      ];
+
+      const filteredProducts = products.filter((product) => {
+        const matchesTitle = product.title
+          .toLowerCase()
+          .includes(searchQuery.trim().toLowerCase());
+        const productBrand = product.brand || "Merek lainnya";
+        const matchesBrand =
+          selectedBrand === "all" || productBrand === selectedBrand;
+        return matchesTitle && matchesBrand;
+      });
+
+      return (
+        <main className="container">
+          <header className="header">
+            <h1>Katalog Produk Mogu</h1>
+            <p>Temukan produk kecantikan pilihan dari koleksi Mogu. Gunakan pencarian atau filter merek untuk menemukan yang kamu butuhkan.</p>
+          </header>
+
+          <section className="controls" aria-label="Pencarian dan filter produk">
+            <input
+              type="search"
+              className="search-input"
+              placeholder="Cari nama produk..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <select
+              className="category-select"
+              value={selectedBrand}
+              onChange={(e) => setSelectedBrand(e.target.value)}
+            >
+              {brands.map((brand) => (
+                <option key={brand} value={brand}>
+                  {brand === "all" ? "Semua merek" : brand}
+                </option>
+              ))}
+            </select>
+          </section>
+
+          {loading && (
+            <div className="state-box">Sedang memuat daftar produk...</div>
+          )}
+
+          {!loading && error && (
+            <div className="state-box error">
+              <p>{error}</p>
+              <button type="button" className="retry-btn" onClick={fetchProducts}>
+                Coba lagi
+              </button>
+            </div>
+          )}
+
+          {!loading && !error && filteredProducts.length === 0 && (
+            <div className="state-box">Produk tidak ditemukan</div>
+          )}
+
+          {!loading && !error && filteredProducts.length > 0 && (
+            <>
+              <p className="result-info">
+                Menampilkan {filteredProducts.length} dari {products.length} produk
+              </p>
+              <section className="grid" aria-label="Daftar produk">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </section>
+            </>
+          )}
+        </main>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
